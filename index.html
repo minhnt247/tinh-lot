@@ -32,10 +32,13 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 .inl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:13px}
-.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
-.keys button{font:inherit;font-weight:600;font-variant-numeric:tabular-nums;min-height:42px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--in);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:6px;max-width:280px}
+.keys button{font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;min-height:36px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--in);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .keys button:active{background:var(--accbg);border-color:var(--acc)}
-.keys .w2{grid-column:span 2}
+.keys .kc{grid-column:4;grid-row:1/span 4;font-size:18px;background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.modes{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:14px}
+.modes label{margin-top:0}
+.seg button{white-space:nowrap}
 .keypad{margin-top:16px}
 .kt{font-size:12px;font-weight:600;color:var(--mute)}
 input.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
@@ -69,10 +72,10 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
       <input id="risk" type="text" inputmode="none" min="0" step="any" value="1">
     </div>
   </div>
-  <div class="inl" style="margin-top:8px"><div class="seg" id="riskMode"><button type="button" data-v="pct" aria-pressed="true">% tài khoản</button><button type="button" data-v="usd" aria-pressed="false">USD</button></div></div>
-
-  <label>Khoảng cách dừng lỗ</label>
-  <div class="seg" id="slMode"><button type="button" data-v="price" aria-pressed="false">Theo giá</button><button type="button" data-v="pip" aria-pressed="true">Theo pip / điểm</button></div>
+  <div class="modes">
+    <div><label>Rủi ro tính theo</label><div class="seg" id="riskMode"><button type="button" data-v="pct" aria-pressed="true">% tài khoản</button><button type="button" data-v="usd" aria-pressed="false">USD</button></div></div>
+    <div><label>Khoảng cách dừng lỗ</label><div class="seg" id="slMode"><button type="button" data-v="price" aria-pressed="false">Theo giá</button><button type="button" data-v="pip" aria-pressed="true">Theo pip / điểm</button></div></div>
+  </div>
 
   <div class="row" id="priceRow" hidden>
     <div><label for="entry">Giá vào lệnh</label><input id="entry" type="text" inputmode="none" step="any"></div>
@@ -89,7 +92,7 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
   </div>
 
   <div class="keypad"><div class="kt" id="keysT"></div>
-  <div class="keys" id="keys" role="group" aria-label="Bàn phím số"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="0">0</button><button type="button" data-k=".">.</button><button type="button" data-k="B" class="w2" aria-label="Xóa ký tự cuối">←</button><button type="button" data-k="C" class="w2" aria-label="Xóa hết">C</button></div></div>
+  <div class="keys" id="keys" role="group" aria-label="Bàn phím số"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k=".">.</button><button type="button" data-k="0">0</button><button type="button" data-k="B" aria-label="Xóa ký tự cuối">←</button><button type="button" data-k="C" class="kc" aria-label="Xóa hết">C</button></div></div>
 
   <details hidden>
     <summary>Thông số hợp đồng (chỉnh theo sàn của bạn)</summary>
