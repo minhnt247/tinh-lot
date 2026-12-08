@@ -11,6 +11,7 @@
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--card:#17213a;--ink:#e8edf6;--mute:#93a0b8;--line:#2b3957;--acc:#f0b429;--accbg:#2a2412;--ok:#4cc99a;--bad:#ff7b6b;--in:#101a30;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0e1522;--card:#17213a;--ink:#e8edf6;--mute:#93a0b8;--line:#2b3957;--acc:#f0b429;--accbg:#2a2412;--ok:#4cc99a;--bad:#ff7b6b;--in:#101a30;color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -65,15 +66,14 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
   <div class="inl" style="margin-top:8px"><div class="seg" id="riskMode"><button type="button" data-v="pct" aria-pressed="true">% tài khoản</button><button type="button" data-v="usd" aria-pressed="false">USD</button></div></div>
 
   <label>Khoảng cách dừng lỗ</label>
-  <div class="seg" id="slMode"><button type="button" data-v="price" aria-pressed="true">Theo giá</button><button type="button" data-v="pip" aria-pressed="false">Theo pip / điểm</button></div>
+  <div class="seg" id="slMode"><button type="button" data-v="price" aria-pressed="false">Theo giá</button><button type="button" data-v="pip" aria-pressed="true">Theo pip / điểm</button></div>
 
-  <div class="row" id="priceRow">
+  <div class="row" id="priceRow" hidden>
     <div><label for="entry">Giá vào lệnh</label><input id="entry" type="number" inputmode="decimal" step="any"></div>
     <div><label for="sl">Giá dừng lỗ</label><input id="sl" type="number" inputmode="decimal" step="any"></div>
   </div>
-  <div class="row" id="pipRow" hidden>
-    <div><label for="pips" id="pipsLab">Dừng lỗ (pip)</label><input id="pips" type="number" inputmode="decimal" step="any" min="0"></div>
-    <div id="entry2wrap"><label for="entry2">Giá vào lệnh (nếu có)</label><input id="entry2" type="number" inputmode="decimal" step="any"></div>
+  <div id="pipRow">
+    <label for="pips" id="pipsLab">Dừng lỗ (pip)</label><input id="pips" type="number" inputmode="decimal" step="any" min="0">
   </div>
 
   <div id="fxWrap" hidden>
@@ -98,34 +98,31 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
   <div class="lotbox"><div class="lotlab">Khối lượng vào lệnh</div><div class="lot" id="lot">0.00</div><div class="lotlab">LOT</div></div>
   <dl>
     <div><dt>Số tiền rủi ro</dt><dd id="oRisk">—</dd></div>
-    <div><dt>Khoảng cách dừng lỗ</dt><dd id="oDist">—</dd></div>
-    <div><dt>Giá trị 1 pip / điểm (1 lot)</dt><dd id="oPip">—</dd></div>
-    <div><dt>Lot chính xác</dt><dd id="oExact">—</dd></div>
-    <div><dt>Rủi ro thực tế sau khi làm tròn</dt><dd id="oReal">—</dd></div>
   </dl>
   <button class="copy" id="copy" type="button">Sao chép số lot</button>
   <div class="msg" id="msg"></div>
 </aside>
 </div>
-<p class="foot">Lot được làm tròn xuống theo bước lot để không vượt rủi ro. Tỷ giá quy đổi chỉ là giá trị mẫu, hãy cập nhật theo giá hiện tại.</p>
+<p class="foot">Lot được làm tròn xuống theo bước lot để không vượt rủi ro. Thông số hợp đồng và tỷ giá mẫu lấy theo công cụ của Habitrade, hãy cập nhật tỷ giá theo giá hiện tại.</p>
 </main>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
 var FX=['AUD/CAD','AUD/CHF','AUD/JPY','AUD/NZD','AUD/USD','CAD/CHF','CAD/JPY','CHF/JPY','EUR/AUD','EUR/CAD','EUR/CHF','EUR/GBP','EUR/JPY','EUR/NZD','EUR/USD','GBP/AUD','GBP/CAD','GBP/CHF','GBP/JPY','GBP/NZD','GBP/USD','NZD/CAD','NZD/CHF','NZD/JPY','NZD/USD','USD/CAD','USD/CHF','USD/JPY'];
+var R={USD:1,XAU:0.0002646291,BTC:0.0000210580,AUD:1.5199900279,CAD:1.4250133860,CHF:0.8524100253,JPY:160.3316811916,NZD:1.8523084299,EUR:0.9198291996,GBP:0.7693003750,XAG:0.0220235540};
 // USD cho 1 đơn vị tiền tệ (giá trị mẫu)
 var USDper={USD:1,EUR:1.08,GBP:1.27,AUD:0.65,NZD:0.60,CAD:0.72,CHF:1.12,JPY:0.0066};
 var G={};
 function add(code,o){o.code=code;G[code]=o}
-add('XAU/USD',{g:'Kim loại & Crypto',base:'XAU',q:'USD',cs:100,ps:0.1,step:0.01,u:'pip'});
-add('XAU/EUR',{g:'Kim loại & Crypto',base:'XAU',q:'EUR',cs:100,ps:0.1,step:0.01,u:'pip'});
-add('XAG/USD',{g:'Kim loại & Crypto',base:'XAG',q:'USD',cs:5000,ps:0.01,step:0.01,u:'pip'});
-add('XAG/EUR',{g:'Kim loại & Crypto',base:'XAG',q:'EUR',cs:5000,ps:0.01,step:0.01,u:'pip'});
-add('BTC/USD',{g:'Kim loại & Crypto',base:'BTC',q:'USD',cs:1,ps:1,step:0.01,u:'điểm'});
-[['NAS100 (CFD)',1,0.01],['NQ (Futures, $20/điểm)',20,1],['MNQ (Micro, $2/điểm)',2,1],['US30 (CFD)',1,0.01],['SPX500 (CFD)',1,0.01],['ES (Futures, $50/điểm)',50,1],['MES (Micro, $5/điểm)',5,1]].forEach(function(a){
+add('XAU/USD',{g:'Kim loại & Crypto',base:'XAU',q:'USD',cs:100,ps:0.01,step:0.001,u:'pip'});
+add('XAU/EUR',{g:'Kim loại & Crypto',base:'XAU',q:'EUR',cs:100,ps:0.01,step:0.001,u:'pip'});
+add('XAG/USD',{g:'Kim loại & Crypto',base:'XAG',q:'USD',cs:100000,ps:0.0001,step:0.001,u:'pip'});
+add('XAG/EUR',{g:'Kim loại & Crypto',base:'XAG',q:'EUR',cs:100000,ps:0.0001,step:0.001,u:'pip'});
+add('BTC/USD',{g:'Kim loại & Crypto',base:'BTC',q:'USD',cs:1,ps:0.01,step:0.001,u:'pip'});
+[['NAS100 (CFD)',1,0.01],['NQ (Futures, $20/điểm)',20,1],['MNQ (Micro, $2/điểm)',2,1],['US30 (CFD)',1,0.01],['SPX500 (CFD)',1,0.01]].forEach(function(a){
   add(a[0],{g:'Chỉ số',base:a[0],q:'USD',cs:a[1],ps:1,step:a[2],u:'điểm'});
 });
-FX.forEach(function(p){var b=p.slice(0,3),q=p.slice(4);add(p,{g:'Forex',base:b,q:q,cs:100000,ps:q==='JPY'?0.01:0.0001,step:0.01,u:'pip'})});
+FX.forEach(function(p){var b=p.slice(0,3),q=p.slice(4);add(p,{g:'Forex',base:b,q:q,cs:100000,ps:q==='JPY'?0.01:0.0001,step:0.001,u:'pip'})});
 
 var sel=$('sym'),grp=null,last='';
 Object.keys(G).forEach(function(k){
@@ -133,7 +130,7 @@ Object.keys(G).forEach(function(k){
   if(g!==last){grp=document.createElement('optgroup');grp.label=g;sel.appendChild(grp);last=g}
   var o=document.createElement('option');o.value=k;o.textContent=k;grp.appendChild(o);
 });
-var riskMode='pct',slMode='price';
+var riskMode='pct',slMode='pip';
 function seg(id,cb){
   var el=$(id);
   el.addEventListener('click',function(e){
@@ -143,34 +140,36 @@ function seg(id,cb){
   });
 }
 seg('riskMode',function(v){riskMode=v;$('risk').value=v==='pct'?1:100});
-seg('slMode',function(v){slMode=v;$('priceRow').hidden=v!=='price';$('pipRow').hidden=v!=='pip'});
+seg('slMode',function(v){slMode=v;$('priceRow').hidden=v!=='price';$('pipRow').hidden=v!=='pip';updFx();calc()});
 
 function inst(){return G[sel.value]}
-function fxNeeded(i){return i.q!=='USD'&&i.base!=='USD'}
+function updFx(){
+  var i=inst(),w=$('fxWrap');
+  if(i.q==='USD'||!R[i.q]){w.hidden=true;return}
+  w.hidden=false;
+  var key=i.q;
+  $('fxLab').textContent='Tỷ giá: 1 USD = ? '+i.q;
+  $('fxHint').textContent='Dùng để quy đổi lãi/lỗ từ '+i.q+' sang USD. Lấy theo bảng tỷ giá của Habitrade, hãy cập nhật theo giá hiện tại.';
+  if($('fx').dataset.k!==key){$('fx').value=R[i.q];$('fx').dataset.k=key}
+}
 function onSym(){
   var i=inst();
   $('cs').value=i.cs;$('ps').value=i.ps;$('step').value=String(i.step);
   $('csLab').textContent=i.g==='Forex'?'Kích thước hợp đồng (đơn vị tiền tệ gốc)':(i.g==='Chỉ số'?'Giá trị mỗi 1.0 điểm / 1 lot ($)':'Kích thước hợp đồng');
   $('pipsLab').textContent='Dừng lỗ ('+i.u+')';
-  var need=fxNeeded(i);
-  $('fxWrap').hidden=!need;
-  if(need){
-    $('fxLab').textContent='Tỷ giá '+i.q+'/USD (1 '+i.q+' = ? USD)';
-    $('fx').value=USDper[i.q]||1;
-    $('fxHint').textContent='Dùng để quy đổi tiền lãi/lỗ từ '+i.q+' sang USD. Cập nhật theo giá hiện tại.';
-  }
+  updFx();
   calc();
 }
 function f(n,d){return isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'}
 function reset(msg,ok){
-  ['oRisk','oDist','oPip','oExact','oReal'].forEach(function(x){$(x).textContent='—'});
+  ['oRisk'].forEach(function(x){$(x).textContent='—'});
   $('lot').textContent='0.00';var m=$('msg');m.textContent=msg||'';m.className='msg'+(ok?' ok':'');
 }
 function calc(){
   var i=inst(),bal=+$('bal').value,rk=+$('risk').value;
   var cs=+$('cs').value,ps=+$('ps').value,step=+$('step').value;
   var riskUsd=riskMode==='pct'?bal*rk/100:rk;
-  var entry=slMode==='price'?+$('entry').value:+$('entry2').value;
+  var entry=+$('entry').value;
   var dist;
   if(slMode==='price'){
     var sl=+$('sl').value;
@@ -183,12 +182,12 @@ function calc(){
   if(!(riskUsd>0))return reset('Nhập mức rủi ro lớn hơn 0.');
   if(!(dist>0))return reset('Giá vào lệnh và giá dừng lỗ không được trùng nhau.');
   if(!(cs>0&&ps>0))return reset('Kiểm tra thông số hợp đồng.');
-  var qUsd;
-  if(i.q==='USD')qUsd=1;
-  else if(i.base==='USD'){
-    if(!(entry>0))return reset('Mã '+i.code+' cần giá vào lệnh để quy đổi sang USD.');
-    qUsd=1/entry;
-  }else qUsd=+$('fx').value;
+  var qUsd=1;
+  if(i.q!=='USD'){
+    var px=+$('fx').value;
+    if(!(px>0))return reset('Nhập tỷ giá quy đổi.');
+    qUsd=1/px;
+  }
   if(!(qUsd>0))return reset('Nhập tỷ giá quy đổi.');
   var perLot=dist*cs*qUsd;              // USD lỗ nếu chạm SL với 1 lot
   var exact=riskUsd/perLot;
@@ -197,16 +196,12 @@ function calc(){
   var pipVal=ps*cs*qUsd;
   $('lot').textContent=lot.toFixed(dec);
   $('oRisk').textContent='$'+f(riskUsd,2);
-  $('oDist').textContent=f(dist/ps,1)+' '+i.u+' ('+f(dist,dist<1?5:2)+')';
-  $('oPip').textContent='$'+f(pipVal,2);
-  $('oExact').textContent=f(exact,4);
-  $('oReal').textContent='$'+f(lot*perLot,2)+' ('+f(bal>0?lot*perLot/bal*100:0,2)+'%)';
   var m=$('msg');
   if(lot<step){m.textContent='Rủi ro quá nhỏ cho khối lượng tối thiểu '+step+'. Tăng rủi ro hoặc thu hẹp dừng lỗ.';m.className='msg'}
   else{m.textContent='';m.className='msg'}
 }
 sel.addEventListener('change',onSym);
-['bal','risk','entry','sl','pips','entry2','fx','cs','ps','step'].forEach(function(id){$(id).addEventListener('input',calc)});
+['bal','risk','entry','sl','pips','fx','cs','ps','step'].forEach(function(id){$(id).addEventListener('input',calc)});
 $('step').addEventListener('change',calc);
 $('copy').addEventListener('click',function(){
   var t=$('lot').textContent,m=$('msg');
