@@ -50,17 +50,16 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
 <body>
 <main>
 <h1>Tính khối lượng vào lệnh</h1>
-<p class="sub">Forex, vàng, bạc, BTC và chỉ số (NQ, US30, SPX). Nhập rủi ro và điểm dừng lỗ để ra số lot.</p>
 <div class="grid">
 <section class="card" aria-label="Thông số lệnh">
   <label for="sym">Mã giao dịch</label>
   <select id="sym"></select>
 
   <div class="row">
-    <div><label for="bal">Giá trị tài khoản (USD)</label><input id="bal" type="number" inputmode="decimal" min="0" value="10000"></div>
+    <div><label for="bal">Giá trị tài khoản (USD)</label><input id="bal" type="text" inputmode="decimal" value="10,000"></div>
     <div>
       <label for="risk">Rủi ro</label>
-      <input id="risk" type="number" inputmode="decimal" min="0" step="any" value="1">
+      <input id="risk" type="text" inputmode="decimal" min="0" step="any" value="1">
     </div>
   </div>
   <div class="inl" style="margin-top:8px"><div class="seg" id="riskMode"><button type="button" data-v="pct" aria-pressed="true">% tài khoản</button><button type="button" data-v="usd" aria-pressed="false">USD</button></div></div>
@@ -69,16 +68,16 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
   <div class="seg" id="slMode"><button type="button" data-v="price" aria-pressed="false">Theo giá</button><button type="button" data-v="pip" aria-pressed="true">Theo pip / điểm</button></div>
 
   <div class="row" id="priceRow" hidden>
-    <div><label for="entry">Giá vào lệnh</label><input id="entry" type="number" inputmode="decimal" step="any"></div>
-    <div><label for="sl">Giá dừng lỗ</label><input id="sl" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="entry">Giá vào lệnh</label><input id="entry" type="text" inputmode="decimal" step="any"></div>
+    <div><label for="sl">Giá dừng lỗ</label><input id="sl" type="text" inputmode="decimal" step="any"></div>
   </div>
   <div id="pipRow">
-    <label for="pips" id="pipsLab">Dừng lỗ (pip)</label><input id="pips" type="number" inputmode="decimal" step="any" min="0">
+    <label for="pips" id="pipsLab">Dừng lỗ (pip)</label><input id="pips" type="text" inputmode="decimal" step="any" min="0">
   </div>
 
   <div id="fxWrap" hidden>
     <label for="fx" id="fxLab">Tỷ giá quy đổi</label>
-    <input id="fx" type="number" inputmode="decimal" step="any">
+    <input id="fx" type="text" inputmode="decimal" step="any">
     <p class="hint" id="fxHint"></p>
   </div>
 
@@ -107,6 +106,9 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
+function fmtStr(v){v=String(v).replace(/[^0-9.]/g,'');var p=v.split('.');var ip=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return p.length>1?ip+'.'+p.slice(1).join(''):ip}
+function nv(id){return parseFloat(String($(id).value).replace(/,/g,''))||0}
+function fmtEl(el){var pos=el.selectionStart,before=el.value.slice(0,pos).replace(/[^0-9.]/g,'').length;el.value=fmtStr(el.value);var c=0,k=0;for(;k<el.value.length&&c<before;k++){if(/[0-9.]/.test(el.value[k]))c++}try{el.setSelectionRange(k,k)}catch(e){}}
 var FX=['AUD/CAD','AUD/CHF','AUD/JPY','AUD/NZD','AUD/USD','CAD/CHF','CAD/JPY','CHF/JPY','EUR/AUD','EUR/CAD','EUR/CHF','EUR/GBP','EUR/JPY','EUR/NZD','EUR/USD','GBP/AUD','GBP/CAD','GBP/CHF','GBP/JPY','GBP/NZD','GBP/USD','NZD/CAD','NZD/CHF','NZD/JPY','NZD/USD','USD/CAD','USD/CHF','USD/JPY'];
 var R={USD:1,XAU:0.0002646291,BTC:0.0000210580,AUD:1.5199900279,CAD:1.4250133860,CHF:0.8524100253,JPY:160.3316811916,NZD:1.8523084299,EUR:0.9198291996,GBP:0.7693003750,XAG:0.0220235540};
 // USD cho 1 đơn vị tiền tệ (giá trị mẫu)
@@ -114,9 +116,7 @@ var USDper={USD:1,EUR:1.08,GBP:1.27,AUD:0.65,NZD:0.60,CAD:0.72,CHF:1.12,JPY:0.00
 var G={};
 function add(code,o){o.code=code;G[code]=o}
 add('XAU/USD',{g:'Kim loại & Crypto',base:'XAU',q:'USD',cs:100,ps:0.01,step:0.001,u:'pip'});
-add('XAU/EUR',{g:'Kim loại & Crypto',base:'XAU',q:'EUR',cs:100,ps:0.01,step:0.001,u:'pip'});
 add('XAG/USD',{g:'Kim loại & Crypto',base:'XAG',q:'USD',cs:100000,ps:0.0001,step:0.001,u:'pip'});
-add('XAG/EUR',{g:'Kim loại & Crypto',base:'XAG',q:'EUR',cs:100000,ps:0.0001,step:0.001,u:'pip'});
 add('BTC/USD',{g:'Kim loại & Crypto',base:'BTC',q:'USD',cs:1,ps:0.01,step:0.001,u:'pip'});
 [['NAS100 (CFD)',1,0.01],['NQ (Futures, $20/điểm)',20,1],['MNQ (Micro, $2/điểm)',2,1],['US30 (CFD)',1,0.01],['SPX500 (CFD)',1,0.01]].forEach(function(a){
   add(a[0],{g:'Chỉ số',base:a[0],q:'USD',cs:a[1],ps:1,step:a[2],u:'điểm'});
@@ -149,7 +149,7 @@ function updFx(){
   var key=i.q;
   $('fxLab').textContent='Tỷ giá: 1 USD = ? '+i.q;
   $('fxHint').textContent='Dùng để quy đổi lãi/lỗ từ '+i.q+' sang USD. Lấy theo bảng tỷ giá của Habitrade, hãy cập nhật theo giá hiện tại.';
-  if($('fx').dataset.k!==key){$('fx').value=R[i.q];$('fx').dataset.k=key}
+  if($('fx').dataset.k!==key){$('fx').value=fmtStr(R[i.q]);$('fx').dataset.k=key}
 }
 function onSym(){
   var i=inst();
@@ -165,17 +165,17 @@ function reset(msg,ok){
   $('lot').textContent='0.00';var m=$('msg');m.textContent=msg||'';m.className='msg'+(ok?' ok':'');
 }
 function calc(){
-  var i=inst(),bal=+$('bal').value,rk=+$('risk').value;
+  var i=inst(),bal=nv('bal'),rk=nv('risk');
   var cs=+$('cs').value,ps=+$('ps').value,step=+$('step').value;
   var riskUsd=riskMode==='pct'?bal*rk/100:rk;
-  var entry=+$('entry').value;
+  var entry=nv('entry');
   var dist;
   if(slMode==='price'){
-    var sl=+$('sl').value;
+    var sl=nv('sl');
     if(!$('entry').value||!$('sl').value){return reset('Nhập giá vào lệnh và giá dừng lỗ.')}
     dist=Math.abs(entry-sl);
   }else{
-    var pp=+$('pips').value;if(!pp)return reset('Nhập số '+i.u+' dừng lỗ.');
+    var pp=nv('pips');if(!pp)return reset('Nhập số '+i.u+' dừng lỗ.');
     dist=pp*ps;
   }
   if(!(riskUsd>0))return reset('Nhập mức rủi ro lớn hơn 0.');
@@ -183,7 +183,7 @@ function calc(){
   if(!(cs>0&&ps>0))return reset('Kiểm tra thông số hợp đồng.');
   var qUsd=1;
   if(i.q!=='USD'){
-    var px=+$('fx').value;
+    var px=nv('fx');
     if(!(px>0))return reset('Nhập tỷ giá quy đổi.');
     qUsd=1/px;
   }
@@ -193,17 +193,18 @@ function calc(){
   var lot=Math.floor(exact/step+1e-9)*step;
   var dec=step>=1?0:(String(step).split('.')[1]||'').length;
   var pipVal=ps*cs*qUsd;
-  $('lot').textContent=lot.toFixed(dec);
+  $('lot').textContent=fmtStr(lot.toFixed(dec));
   $('oRisk').textContent='$'+f(riskUsd,2);
   var m=$('msg');
   if(lot<step){m.textContent='Rủi ro quá nhỏ cho khối lượng tối thiểu '+step+'. Tăng rủi ro hoặc thu hẹp dừng lỗ.';m.className='msg'}
   else{m.textContent='';m.className='msg'}
 }
+['bal','risk','entry','sl','pips','fx'].forEach(function(id){$(id).addEventListener('input',function(){fmtEl($(id))})});
 sel.addEventListener('change',onSym);
 ['bal','risk','entry','sl','pips','fx','cs','ps','step'].forEach(function(id){$(id).addEventListener('input',calc)});
 $('step').addEventListener('change',calc);
 $('copy').addEventListener('click',function(){
-  var t=$('lot').textContent,m=$('msg');
+  var t=$('lot').textContent.replace(/,/g,''),m=$('msg');
   function done(){m.textContent='Đã sao chép '+t+' lot';m.className='msg ok'}
   try{navigator.clipboard.writeText(t).then(done,function(){fallback()})}catch(e){fallback()}
   function fallback(){
