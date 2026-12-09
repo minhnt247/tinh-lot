@@ -32,12 +32,13 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 .inl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:13px}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:6px;max-width:280px}
-.keys button{font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;min-height:36px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--in);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.keys button{font:inherit;font-weight:600;font-variant-numeric:tabular-nums;min-height:46px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--in);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .keys button:active{background:var(--accbg);border-color:var(--acc)}
-.keys .kc{grid-column:4;grid-row:1/span 4;font-size:18px;background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.keys .kc{grid-column:4;grid-row:1/span 4;font-size:22px;background:var(--accbg);border-color:var(--acc);color:var(--acc)}
 .modes{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:14px}
 .modes label{margin-top:0}
+.row,#pipRow,#fxWrap{margin-top:12px}
 .seg button{white-space:nowrap}
 .keypad{margin-top:16px}
 .kt{font-size:12px;font-weight:600;color:var(--mute)}
@@ -55,6 +56,30 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
 .msg{margin-top:12px;font-size:13px;color:var(--bad);min-height:1em}
 .msg.ok{color:var(--ok)}
 .foot{margin-top:18px;font-size:12px;color:var(--mute)}
+@media(max-width:760px){
+main{padding:10px 10px 12px}
+h1{font-size:18px;margin:0 0 8px}
+.grid{gap:8px}
+.card{padding:12px}
+label{margin:8px 0 3px;font-size:12px}
+input,select{padding:8px 10px}
+.modes{margin-top:8px;gap:0 12px}
+.row,#pipRow,#fxWrap{margin-top:8px}
+.seg button{padding:7px 12px}
+.hint{display:none}
+.keypad{margin-top:8px}
+.keys{margin-top:4px}
+.keys button{min-height:40px}
+.res{position:static;order:-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.lotbox{grid-row:1/span 2;margin:0;padding:8px 12px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.lotbox .lotlab:first-child{flex-basis:100%;font-size:12px}
+.lot{font-size:38px;margin:0}
+.res dl div{padding:2px 0;font-size:13px;flex-direction:column;gap:0;border:0}
+.res dd{font-size:15px;text-align:left}
+.copy{margin:0;padding:8px}
+.msg{grid-column:1/-1;margin:0;min-height:0;font-size:12px}
+.msg:empty{display:none}
+}
 </style>
 </head>
 <body>
@@ -73,8 +98,8 @@ dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
     </div>
   </div>
   <div class="modes">
-    <div><label>Rủi ro tính theo</label><div class="seg" id="riskMode"><button type="button" data-v="pct" aria-pressed="true">% tài khoản</button><button type="button" data-v="usd" aria-pressed="false">USD</button></div></div>
-    <div><label>Khoảng cách dừng lỗ</label><div class="seg" id="slMode"><button type="button" data-v="price" aria-pressed="false">Theo giá</button><button type="button" data-v="pip" aria-pressed="true">Theo pip / điểm</button></div></div>
+    <div><label>Rủi ro</label><div class="seg" id="riskMode"><button type="button" data-v="pct" aria-pressed="true">%</button><button type="button" data-v="usd" aria-pressed="false">USD</button></div></div>
+    <div><label>Khoảng cách SL</label><div class="seg" id="slMode"><button type="button" data-v="price" aria-pressed="false">Theo giá</button><button type="button" data-v="pip" aria-pressed="true">Theo pip</button></div></div>
   </div>
 
   <div class="row" id="priceRow" hidden>
