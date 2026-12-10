@@ -23,9 +23,9 @@ h1{font-size:26px;line-height:1.2;margin:0 0 4px;font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
 label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 5px}
 label:first-child{margin-top:0}
-input,select{width:100%;font:inherit;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-variant-numeric:tabular-nums}
+input,select{width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-variant-numeric:tabular-nums}
 input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--in)}
 .seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--mute);padding:8px 14px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
@@ -57,7 +57,7 @@ input.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--accbg)}
 dl{margin:0}
 dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 dl div:last-child{border-bottom:0}
-dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .copy{margin-top:12px;width:100%;font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--card);border-radius:6px;padding:10px;cursor:pointer}
 .msg{margin-top:12px;font-size:13px;color:var(--bad);height:20px;line-height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .msg.ok{color:var(--ok)}
@@ -151,11 +151,14 @@ input,select{padding:8px 10px}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-function fmtStr(v){v=String(v).replace(/[^0-9.]/g,'');var p=v.split('.');var ip=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return p.length>1?ip+'.'+p.slice(1).join(''):ip}
-function fitLot(){var el=$('lot');el.style.fontSize='';var fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&fs>11){fs-=1;el.style.fontSize=fs+'px'}}
-function setLot(t){$('lot').textContent=t;fitLot()}
+var MAXD={bal:10,risk:3};
+function fmtStr(v,max){v=String(v).replace(/[^0-9.]/g,'');if(max){var c=0,o='';for(var q=0;q<v.length;q++){if(v[q]==='.'){o+='.'}else if(c<max){o+=v[q];c++}}v=o}var p=v.split('.');var ip=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return p.length>1?ip+'.'+p.slice(1).join(''):ip}
+function compact(t){var n=parseFloat(String(t).replace(/,/g,'')),u=[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];for(var i=0;i<u.length;i++){if(n>=u[i][0])return (n/u[i][0]).toFixed(2)+u[i][1]}return t}
+function shrink(el,min){el.style.fontSize='';var fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&fs>min){fs-=1;el.style.fontSize=fs+'px'}return el.scrollWidth<=el.clientWidth}
+function fitLot(){var el=$('lot'),full=el.dataset.full||el.textContent;el.textContent=full;el.title='';if(!shrink(el,14)){el.textContent=compact(full);el.title=full;shrink(el,11)}}
+function setLot(t){$('lot').dataset.full=t;fitLot()}
 function nv(id){return parseFloat(String($(id).value).replace(/,/g,''))||0}
-function fmtEl(el){var pos=el.selectionStart,before=el.value.slice(0,pos).replace(/[^0-9.]/g,'').length;el.value=fmtStr(el.value);var c=0,k=0;for(;k<el.value.length&&c<before;k++){if(/[0-9.]/.test(el.value[k]))c++}try{el.setSelectionRange(k,k)}catch(e){}}
+function fmtEl(el){var pos=el.selectionStart,before=el.value.slice(0,pos).replace(/[^0-9.]/g,'').length;el.value=fmtStr(el.value,MAXD[el.id]);var c=0,k=0;for(;k<el.value.length&&c<before;k++){if(/[0-9.]/.test(el.value[k]))c++}try{el.setSelectionRange(k,k)}catch(e){}}
 var FX=['AUD/CAD','AUD/CHF','AUD/JPY','AUD/NZD','AUD/USD','CAD/CHF','CAD/JPY','CHF/JPY','EUR/AUD','EUR/CAD','EUR/CHF','EUR/GBP','EUR/JPY','EUR/NZD','EUR/USD','GBP/AUD','GBP/CAD','GBP/CHF','GBP/JPY','GBP/NZD','GBP/USD','NZD/CAD','NZD/CHF','NZD/JPY','NZD/USD','USD/CAD','USD/CHF','USD/JPY'];
 var R={USD:1,XAU:0.0002646291,BTC:0.0000210580,AUD:1.5199900279,CAD:1.4250133860,CHF:0.8524100253,JPY:160.3316811916,NZD:1.8523084299,EUR:0.9198291996,GBP:0.7693003750,XAG:0.0220235540};
 // USD cho 1 đơn vị tiền tệ (giá trị mẫu)
@@ -253,13 +256,13 @@ function setCur(id){curId=id;KF.forEach(function(x){$(x).classList.toggle('cur',
 KF.forEach(function(id){$(id).addEventListener('focus',function(){setCur(id)})});
 $('keys').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var el=$(curId),k=b.dataset.k,v=el.value;
   if(k==='C')v='';else if(k==='B')v=v.slice(0,-1);else if(k==='.'){if(v.indexOf('.')<0)v=(v===''?'0':v)+'.'}else v=v+k;
-  el.value=fmtStr(v);el.dispatchEvent(new Event('input'))});
+  el.value=fmtStr(v,MAXD[curId]);el.dispatchEvent(new Event('input'))});
 setCur('pips');
 sel.addEventListener('change',onSym);
 ['bal','risk','entry','sl','pips','fx','cs','ps','step'].forEach(function(id){$(id).addEventListener('input',calc)});
 $('step').addEventListener('change',calc);
 $('copy').addEventListener('click',function(){
-  var t=$('lot').textContent.replace(/,/g,''),m=$('msg');
+  var t=($('lot').dataset.full||$('lot').textContent).replace(/,/g,''),m=$('msg');
   function done(){m.textContent='Đã sao chép '+t+' lot';m.className='msg ok'}
   try{navigator.clipboard.writeText(t).then(done,function(){fallback()})}catch(e){fallback()}
   function fallback(){
