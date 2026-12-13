@@ -120,7 +120,6 @@ input,select{padding:8px 10px}
   <div id="fxWrap" hidden>
     <label for="fx" id="fxLab">Tỷ giá quy đổi</label>
     <input id="fx" type="text" inputmode="none" step="any">
-    <p class="hint" id="fxHint"></p>
   </div>
 
   <div class="keypad"><div class="kt" id="keysT"></div>
@@ -161,6 +160,7 @@ function nv(id){return parseFloat(String($(id).value).replace(/,/g,''))||0}
 function fmtEl(el){var pos=el.selectionStart,before=el.value.slice(0,pos).replace(/[^0-9.]/g,'').length;el.value=fmtStr(el.value,MAXD[el.id]);var c=0,k=0;for(;k<el.value.length&&c<before;k++){if(/[0-9.]/.test(el.value[k]))c++}try{el.setSelectionRange(k,k)}catch(e){}}
 var FX=['AUD/CAD','AUD/CHF','AUD/JPY','AUD/NZD','AUD/USD','CAD/CHF','CAD/JPY','CHF/JPY','EUR/AUD','EUR/CAD','EUR/CHF','EUR/GBP','EUR/JPY','EUR/NZD','EUR/USD','GBP/AUD','GBP/CAD','GBP/CHF','GBP/JPY','GBP/NZD','GBP/USD','NZD/CAD','NZD/CHF','NZD/JPY','NZD/USD','USD/CAD','USD/CHF','USD/JPY'];
 var R={USD:1,XAU:0.0002646291,BTC:0.0000210580,AUD:1.5199900279,CAD:1.4250133860,CHF:0.8524100253,JPY:160.3316811916,NZD:1.8523084299,EUR:0.9198291996,GBP:0.7693003750,XAG:0.0220235540};
+var fxEdited=false;
 // USD cho 1 đơn vị tiền tệ (giá trị mẫu)
 var USDper={USD:1,EUR:1.08,GBP:1.27,AUD:0.65,NZD:0.60,CAD:0.72,CHF:1.12,JPY:0.0066};
 var G={};
@@ -198,8 +198,7 @@ function updFx(){
   w.hidden=false;
   var key=i.q;
   $('fxLab').textContent='Tỷ giá: 1 USD = ? '+i.q;
-  $('fxHint').textContent='Dùng để quy đổi lãi/lỗ từ '+i.q+' sang USD. Lấy theo bảng tỷ giá của Habitrade, hãy cập nhật theo giá hiện tại.';
-  if($('fx').dataset.k!==key){$('fx').value=fmtStr(R[i.q]);$('fx').dataset.k=key}
+  if($('fx').dataset.k!==key){$('fx').value=fmtStr(R[i.q]);$('fx').dataset.k=key;fxEdited=false}
 }
 function onSym(){
   var i=inst();
@@ -272,6 +271,22 @@ $('copy').addEventListener('click',function(){
   }
 });
 sel.value='XAU/USD';onSym();
+function refreshFx(){var i=inst();if(i.q==='USD'||!R[i.q])return;if(!fxEdited)$('fx').value=fmtStr(R[i.q]);calc()}
+function applyRates(rates){var need=['EUR','GBP','AUD','NZD','CAD','CHF','JPY'],ok=false,tmp={};
+  if(!rates)return false;
+  for(var k=0;k<need.length;k++){var c=need[k],v=+rates[c];if(!(v>0)||v/R[c]<0.5||v/R[c]>2)return false;tmp[c]=+v.toFixed(6)}
+  for(var c2 in tmp){R[c2]=tmp[c2];ok=true}
+  if(ok){$('fx').title='Tỷ giá cập nhật online lúc '+new Date().toLocaleTimeString('vi-VN');refreshFx()}
+  return ok}
+function getJson(url){var ac=typeof AbortController!=='undefined'?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort()},7000);
+  return fetch(url,ac?{signal:ac.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})}
+function loadRates(){
+  if(typeof fetch==='undefined')return;
+  getJson('https://open.er-api.com/v6/latest/USD').then(function(j){if(!j||!applyRates(j.rates))throw 0})
+  .catch(function(){return getJson('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,AUD,NZD,CAD,CHF,JPY').then(function(j){if(!j||!applyRates(j.rates))throw 0})})
+  .catch(function(){})}
+$('fx').addEventListener('input',function(){fxEdited=true});
+loadRates();setInterval(loadRates,1800000);window.addEventListener('online',loadRates);
 window.addEventListener('resize',fitLot);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitLot);
 })();
